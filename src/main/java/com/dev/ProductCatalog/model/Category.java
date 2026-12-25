@@ -1,0 +1,17 @@
+package com.dev.ProductCatalog.model;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.List;
+
+@Getter
+@Setter
+public class Category extends BaseEntity {
+    private String name;
+    private String description;
+
+    // this depend on query frequency - in e-commerence getting products for a given category is common
+    // that's why we keep bidirectional relation ship between product and category with (many to one)
+    private List<Product> productList;
+}
