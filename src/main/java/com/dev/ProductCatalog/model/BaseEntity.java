@@ -13,16 +13,12 @@ import java.util.Date;
 public abstract class BaseEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "created_at")
     private Date createdAt;
 
-    @Column(name = "last_updated_at")
     private Date lastUpdatedAt;
 
-    @Enumerated(EnumType.STRING)
     private State state;
 
 }
