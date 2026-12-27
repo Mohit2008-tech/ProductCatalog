@@ -17,7 +17,8 @@ public class Product extends BaseEntity {
     private String description;
     private String imageUrl;
 
-    @ManyToOne
+    // Cascade Type All help to cascade the operations from product to category. For example if we delete a product then it will also delete the category associated with it.
+    @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "category_id")
     private Category category;
 

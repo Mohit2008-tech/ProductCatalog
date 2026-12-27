@@ -12,6 +12,8 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 public class Category extends BaseEntity {
+
+    @Column(unique = true)
     private String name;
     private String description;
 
@@ -24,4 +26,9 @@ public class Category extends BaseEntity {
     // If we skip mapped by then it will create a new join table for category to product list
     @OneToMany(mappedBy = "category")
     private List<Product> productList;
+
+    public Category(Long id, String name) {
+        this.setId(id);
+        this.setName(name);
+    }
 }

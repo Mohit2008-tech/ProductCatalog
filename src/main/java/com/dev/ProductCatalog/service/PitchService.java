@@ -2,6 +2,7 @@ package com.dev.ProductCatalog.service;
 
 import com.dev.ProductCatalog.dto.GroqPitchResponseDto;
 import com.dev.ProductCatalog.model.Product;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@Slf4j
 public class PitchService {
 
     private final String GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
@@ -50,14 +52,14 @@ public class PitchService {
                     .body(requestBody)
                     .retrieve()
                     .toEntity(GroqPitchResponseDto.class);
-            
+
             if (response.getStatusCode().is2xxSuccessful()) {
                 return response.getBody().getChoices().get(0).getMessage().getContent();
             }
 
             return "New Arrival " + product.getName() + " is now available for just $" + product.getPrice() + ". Get yours today!";
         } catch (Exception e) {
-            System.out.println("Groq API error: " + e.getMessage());
+            log.error("Groq API error: {}", e.getMessage());
             return "New Arrival " + product.getName() + " is now available for just $" + product.getPrice() + ". Get yours today!";
         }
     }
