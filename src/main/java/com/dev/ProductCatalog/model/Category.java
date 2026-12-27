@@ -1,12 +1,16 @@
 package com.dev.ProductCatalog.model;
 
+import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
 
+@Entity
 @Getter
 @Setter
+@NoArgsConstructor
 public class Category extends BaseEntity {
     private String name;
     private String description;
@@ -17,5 +21,6 @@ public class Category extends BaseEntity {
 
     // this depends on query frequency - in e-commerence getting products for a given category is common
     // that's why we keep bidirectional relation ship between product and category with (many to one)
+    @OneToMany(mappedBy = "category")
     private List<Product> productList;
 }
