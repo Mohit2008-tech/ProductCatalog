@@ -1,6 +1,5 @@
 package com.dev.ProductCatalog.service;
 
-import com.dev.ProductCatalog.dto.CategoryDto;
 import com.dev.ProductCatalog.dto.ProductDto;
 import com.dev.ProductCatalog.model.Category;
 import com.dev.ProductCatalog.model.Product;
@@ -27,6 +26,7 @@ public class StorageProductService implements IProductService {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
     }
+
     @Override
     public Product getProductById(Long id) {
         log.info("Fetching product with id: {}", id);
@@ -36,14 +36,13 @@ public class StorageProductService implements IProductService {
     public List<Product> getAllProducts() {
         return productRepository.findAll();
     }
-    public Product createProduct(ProductDto productDto){
 
+    public Product createProduct(ProductDto productDto) {
         Product product = from(productDto);
         product.setCategory(findOrCreateCategory(product.getCategory()));
         product.setCreatedAt(new Date());
         product.setLastUpdatedAt(new Date());
         product.setState(State.ACTIVE);
-
         // Cascading will automatically save the category if it's new
         return productRepository.save(product);
     }
@@ -59,15 +58,60 @@ public class StorageProductService implements IProductService {
         return true;
     }
 
-    private Category findOrCreateCategory(Category category){
-        if(category == null) return null;
+    public Product replaceProduct(ProductDto productDto) {
+        Product existingProduct = productRepository.findByIdAndState(productDto.getId(), State.ACTIVE).orElse(null);
+        if (existingProduct == null) {
+            return null;
+        }
+        existingProduct.setName(productDto.getName());
+        existingProduct.setDescription(productDto.getDescription());
+        existingProduct.setPrice(productDto.getPrice());
+        existingProduct.setImageUrl(productDto.getImageUrl());
+        if (productDto.getCategory() != null) {
+            Category category = findOrCreateCategory(new Category(productDto.getCategory().getId(), productDto.getCategory().getName()));
+            category.setDescription(productDto.getCategory().getDescription());
+            existingProduct.setCategory(category);
+        } else {
+            existingProduct.setCategory(null);
+        }
+        existingProduct.setLastUpdatedAt(new Date());
+        return productRepository.save(existingProduct);
+    }
 
+    public Product updateProduct(ProductDto productDto) {
+        Product existingProduct = productRepository.findByIdAndState(productDto.getId(), State.ACTIVE).orElse(null);
+        if (existingProduct == null) {
+            return null;
+        }
+        if (productDto.getName() != null) {
+            existingProduct.setName(productDto.getName());
+        }
+        if (productDto.getDescription() != null) {
+            existingProduct.setDescription(productDto.getDescription());
+        }
+        if (productDto.getPrice() != null) {
+            existingProduct.setPrice(productDto.getPrice());
+        }
+        if (productDto.getImageUrl() != null) {
+            existingProduct.setImageUrl(productDto.getImageUrl());
+        }
+        if (productDto.getCategory() != null) {
+            Category category = findOrCreateCategory(new Category(productDto.getCategory().getId(), productDto.getCategory().getName()));
+            category.setDescription(productDto.getCategory().getDescription());
+            existingProduct.setCategory(category);
+        }
+        existingProduct.setLastUpdatedAt(new Date());
+        log.info("Updating product with id: {}", existingProduct.getId() + ", Name: " + existingProduct.getName() + ", Description: " + existingProduct.getDescription() + ", Price: " + existingProduct.getPrice() + ", Category: " + existingProduct.getCategory().getName());
+        return productRepository.save(existingProduct);
+    }
+
+    private Category findOrCreateCategory(Category category) {
+        if (category == null) return null;
         Optional<Category> existing = categoryRepository.findByName(category.getName());
-        if(existing.isPresent()){
+        if (existing.isPresent()) {
             return existing.get();
         } else {
             Date now = new Date();
-            ;
             category.setId(null);
             category.setCreatedAt(now);
             category.setLastUpdatedAt(now);
@@ -75,7 +119,8 @@ public class StorageProductService implements IProductService {
             return category;
         }
     }
-    Product from(ProductDto productDto){
+
+    Product from(ProductDto productDto) {
         Product product = new Product();
         product.setName(productDto.getName());
         product.setDescription(productDto.getDescription());
