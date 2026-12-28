@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 @Entity
 @Getter
 @Setter
+@Table(indexes = @Index(name = "idx_product_name", columnList = "name"))
 public class Product extends BaseEntity {
 
     private String name;

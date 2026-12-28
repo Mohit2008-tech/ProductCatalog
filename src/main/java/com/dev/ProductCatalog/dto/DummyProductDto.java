@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -16,5 +17,6 @@ public class DummyProductDto {
     private BigDecimal price;
     private String category;
     private String thumbnail;
+    private String brand;
 
 }
