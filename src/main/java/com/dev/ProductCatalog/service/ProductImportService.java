@@ -1,7 +1,6 @@
 package com.dev.ProductCatalog.service;
 
 import com.dev.ProductCatalog.dto.CategoryDto;
-import com.dev.ProductCatalog.dto.DummyProductDto;
 import com.dev.ProductCatalog.dto.ProductDto;
 import com.dev.ProductCatalog.model.Product;
 import org.springframework.stereotype.Service;

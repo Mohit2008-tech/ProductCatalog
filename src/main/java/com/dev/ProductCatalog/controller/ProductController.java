@@ -3,19 +3,26 @@ package com.dev.ProductCatalog.controller;
 import com.dev.ProductCatalog.dto.CategoryDto;
 import com.dev.ProductCatalog.dto.ProductDto;
 import com.dev.ProductCatalog.dto.ProductPitchDto;
+import com.dev.ProductCatalog.mappers.ProductMapper;
 import com.dev.ProductCatalog.model.Product;
 import com.dev.ProductCatalog.service.IProductService;
 import com.dev.ProductCatalog.service.PitchService;
 import com.dev.ProductCatalog.service.StorageProductService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
 @RequestMapping("/products")
+@RequiredArgsConstructor
 public class ProductController {
 
     // @Autowired is field injection - but its not prefered in production - we use construction injection
@@ -24,19 +31,22 @@ public class ProductController {
     private final StorageProductService stoargeService;
     private final PitchService pitchService;
     private final IProductService supplierService;
+    private final ProductMapper productMapper;
 
     // @Qualifier - name = name of class with first letter small case
-    public ProductController(StorageProductService stoargeService, PitchService pitchService,
-                             @Qualifier("dummyProductService") IProductService dummyProductService) {
-        this.stoargeService = stoargeService;
-        this.pitchService = pitchService;
-        this.supplierService = dummyProductService;
-    }
+    // if i use the @RequiredArgsConstructor - there is not need for contructor injection everytime - spring will automatically inject the dependencies in the constructor
+//    public ProductController(StorageProductService stoargeService, PitchService pitchService,
+//                             @Qualifier("dummyProductService") IProductService dummyProductService) {
+//        this.stoargeService = stoargeService;
+//        this.pitchService = pitchService;
+//        this.supplierService = dummyProductService;
+//    }
 
     // API to get all products
     @GetMapping
-    List<Product> getALLProducts() {
-        return List.of();
+    List<ProductDto> getALLProducts() {
+        List<Product> products = stoargeService.getAllProducts();
+        return products.stream().map(x -> productMapper.toDto(x)).toList();
     }
 
     // response entity means - body + status cody : without this returning only DTO will give 200 always - not a good standard
@@ -49,7 +59,7 @@ public class ProductController {
         if (product == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity<>(from(product), HttpStatus.OK);
+        return new ResponseEntity<>(productMapper.toDto(product), HttpStatus.OK);
     }
 
     @GetMapping("/pitch/{id}")
@@ -72,7 +82,7 @@ public class ProductController {
     @PostMapping
     public ResponseEntity<ProductDto> createProduct(@RequestBody ProductDto productDto) {
         Product product = stoargeService.createProduct(productDto);
-        return new ResponseEntity<>(from(product), HttpStatus.CREATED);
+        return new ResponseEntity<>(productMapper.toDto(product), HttpStatus.CREATED);
     }
 
     @PatchMapping("/{id}")
@@ -82,7 +92,7 @@ public class ProductController {
         if (updatedProduct == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity<>(from(updatedProduct), HttpStatus.OK);
+        return new ResponseEntity<>(productMapper.toDto(updatedProduct), HttpStatus.OK);
     }
 
     @PutMapping("/{id}")
@@ -92,7 +102,7 @@ public class ProductController {
         if (updatedProduct == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity<>(from(updatedProduct), HttpStatus.OK);
+        return new ResponseEntity<>(productMapper.toDto(updatedProduct), HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
@@ -109,22 +119,14 @@ public class ProductController {
         }
     }
 
-    // Doesn't violate SOLID principle
-    ProductDto from(Product product) {
-        ProductDto productDto = new ProductDto();
-        productDto.setId(product.getId());
-        productDto.setName(product.getName());
-        productDto.setPrice(product.getPrice());
-        productDto.setDescription(product.getDescription());
-        productDto.setImageUrl(product.getImageUrl());
 
-        CategoryDto categoryDto = new CategoryDto();
-        categoryDto.setId(product.getCategory().getId());
-        categoryDto.setName(product.getCategory().getName());
-        categoryDto.setDescription(product.getCategory().getDescription());
-        productDto.setCategory(categoryDto);
+    @GetMapping("/search")
+    public PagedModel<ProductDto> getProductsInPriceRange(@RequestParam(required = false) BigDecimal minPrice, @RequestParam(required = false) BigDecimal maxPrice, Pageable pageable) {
+        Page<ProductDto> products = stoargeService.getProductsInPriceRange(minPrice, maxPrice, pageable).map(x-> productMapper.toDto(x));
+        return new PagedModel<> (products);
 
-        return productDto;
     }
+
+
 
 }

@@ -1,15 +1,21 @@
 package com.dev.ProductCatalog.service;
 
 import com.dev.ProductCatalog.dto.ProductDto;
+import com.dev.ProductCatalog.mappers.ProductMapper;
 import com.dev.ProductCatalog.model.Category;
 import com.dev.ProductCatalog.model.Product;
 import com.dev.ProductCatalog.model.enums.State;
 import com.dev.ProductCatalog.repository.CategoryRepository;
 import com.dev.ProductCatalog.repository.ProductRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Primary;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PagedModel;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -17,15 +23,18 @@ import java.util.Optional;
 @Primary
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class StorageProductService implements IProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final ProductMapper productMapper;
 
-    public StorageProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
-        this.productRepository = productRepository;
-        this.categoryRepository = categoryRepository;
-    }
+//    public StorageProductService(ProductRepository productRepository, CategoryRepository categoryRepository, ProductMapper productMapper) {
+//        this.productRepository = productRepository;
+//        this.categoryRepository = categoryRepository;
+//        this.productMapper = productMapper;
+//    }
 
     @Override
     public Product getProductById(Long id) {
@@ -38,7 +47,7 @@ public class StorageProductService implements IProductService {
     }
 
     public Product createProduct(ProductDto productDto) {
-        Product product = from(productDto);
+        Product product = productMapper.toEntity(productDto);
         product.setCategory(findOrCreateCategory(product.getCategory()));
         product.setCreatedAt(new Date());
         product.setLastUpdatedAt(new Date());
@@ -120,15 +129,10 @@ public class StorageProductService implements IProductService {
         }
     }
 
-    Product from(ProductDto productDto) {
-        Product product = new Product();
-        product.setName(productDto.getName());
-        product.setDescription(productDto.getDescription());
-        product.setPrice(productDto.getPrice());
-        product.setImageUrl(productDto.getImageUrl());
-        Category category = new Category(productDto.getCategory().getId(), productDto.getCategory().getName());
-        category.setDescription(productDto.getCategory().getDescription());
-        product.setCategory(category);
-        return product;
+
+    public Page<Product> getProductsInPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
+
+        Page<Product> products = productRepository.findByPriceBetweenAndState(minPrice, maxPrice, State.ACTIVE, pageable);
+        return products;
     }
 }

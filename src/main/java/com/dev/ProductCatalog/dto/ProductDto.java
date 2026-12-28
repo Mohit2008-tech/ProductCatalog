@@ -1,6 +1,5 @@
 package com.dev.ProductCatalog.dto;
 
-import com.dev.ProductCatalog.model.Category;
 import lombok.Getter;
 import lombok.Setter;
 
