@@ -1,6 +1,7 @@
 package com.dev.ProductCatalog.controller;
 
 import com.dev.ProductCatalog.service.ICategoryService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,13 +12,11 @@ import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/categories")
+@RequiredArgsConstructor
 public class CategoryController {
 
 
-    private ICategoryService categoryService;
-    CategoryController (ICategoryService categoryService) {
-        this.categoryService = categoryService;
-    }
+    private final ICategoryService categoryService;
 
     @GetMapping("/{categoryName}")
     public ResponseEntity<BigDecimal> getAvgPriceByCategory(@PathVariable String categoryName) {

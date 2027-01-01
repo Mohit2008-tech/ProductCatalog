@@ -6,6 +6,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+@Slf4j
 @Component
 public class TokenValidationFilter extends OncePerRequestFilter {
 
@@ -53,17 +55,17 @@ public class TokenValidationFilter extends OncePerRequestFilter {
         }
         catch(HttpClientErrorException.Unauthorized e){
               response.setStatus(HttpStatus.UNAUTHORIZED.value());
-              System.out.println("Exception in HTTPClient: " + e.getMessage());
+              log.error("Exception in HTTPClient: ", e);
               return;
         }
         catch(RestClientException e){
                response.setStatus(HttpStatus.SERVICE_UNAVAILABLE.value());
-               System.out.println("Exception in RestClient: " + e.getMessage());
+               log.error("Exception in RestClient: ", e);
                return;
         }
         catch(Exception e){
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            System.out.println("Exception in TokenValidationFilter: " + e.getMessage());
+            log.error("Exception in TokenValidationFilter: ", e);
             return;
         }
 
@@ -71,6 +73,12 @@ public class TokenValidationFilter extends OncePerRequestFilter {
             response.setStatus(HttpStatus.FORBIDDEN.value());
             return;
         }
+
+        if(request.getRequestURI().startsWith("/internal/") && (authUser == null || !"ADMIN".equals(authUser.getRole()))){
+            response.setStatus(HttpStatus.FORBIDDEN.value());
+            return;
+        }
+
         filterChain.doFilter(request, response);
     }
 }

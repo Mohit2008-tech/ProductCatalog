@@ -4,18 +4,15 @@ import com.dev.ProductCatalog.dto.CategoryDto;
 import com.dev.ProductCatalog.dto.DummyProductDto;
 import com.dev.ProductCatalog.dto.ProductDto;
 import com.dev.ProductCatalog.model.Product;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class ProductImportService {
 
-    private DummyProductService suppplierService;
-    private StorageProductService storageService;
-
-    ProductImportService (DummyProductService suppplierService, StorageProductService storageService) {
-        this.suppplierService = suppplierService;
-        this.storageService = storageService;
-    }
+    private final DummyProductService suppplierService;
+    private final StorageProductService storageService;
 
     public int importProducts() {
         // Implement the logic to import products here

@@ -1,6 +1,7 @@
 package com.dev.ProductCatalog.service;
 
 import com.dev.ProductCatalog.dto.ProductDto;
+import com.dev.ProductCatalog.mapper.ProductMapper;
 import com.dev.ProductCatalog.model.Category;
 import com.dev.ProductCatalog.model.Product;
 import com.dev.ProductCatalog.model.enums.State;
@@ -21,10 +22,12 @@ public class StorageProductService implements IProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final ProductMapper productMapper;
 
-    public StorageProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
+    public StorageProductService(ProductRepository productRepository, CategoryRepository categoryRepository, ProductMapper productMapper) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
+        this.productMapper = productMapper;
     }
 
     @Override
@@ -38,7 +41,7 @@ public class StorageProductService implements IProductService {
     }
 
     public Product createProduct(ProductDto productDto) {
-        Product product = from(productDto);
+        Product product = productMapper.toEntity(productDto);
         product.setCategory(findOrCreateCategory(product.getCategory()));
         product.setCreatedAt(new Date());
         product.setLastUpdatedAt(new Date());
@@ -118,17 +121,5 @@ public class StorageProductService implements IProductService {
             category.setState(State.ACTIVE);
             return category;
         }
-    }
-
-    Product from(ProductDto productDto) {
-        Product product = new Product();
-        product.setName(productDto.getName());
-        product.setDescription(productDto.getDescription());
-        product.setPrice(productDto.getPrice());
-        product.setImageUrl(productDto.getImageUrl());
-        Category category = new Category(productDto.getCategory().getId(), productDto.getCategory().getName());
-        category.setDescription(productDto.getCategory().getDescription());
-        product.setCategory(category);
-        return product;
     }
 }

@@ -1,19 +1,18 @@
 package com.dev.ProductCatalog.service;
 
 import com.dev.ProductCatalog.repository.CategoryRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 
 
 @Service
+@RequiredArgsConstructor
 public class CategoryService implements ICategoryService{
 
 
-    private CategoryRepository categoryRepository;
-    CategoryService(CategoryRepository categoryRepository) {
-        this.categoryRepository = categoryRepository;
-    }
+    private final CategoryRepository categoryRepository;
 
     @Override
     public BigDecimal getAvgPriceByCategory(String categoryName) {

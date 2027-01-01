@@ -24,7 +24,7 @@ public class DummyProductService implements  IProductService{
     // REST Client
     // Feign Client - study
 
-    private RestClient restClient;
+    private final RestClient restClient;
 
     public DummyProductService(RestClient.Builder builder){
         this.restClient = builder.build();
